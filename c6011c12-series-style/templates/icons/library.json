@@ -1,0 +1,145 @@
+{
+  "library_id": "series-style/icons/generic-scientific/v1",
+  "viewbox": [24, 24],
+  "stroke_width_token": "base",
+  "linecap": "round",
+  "linejoin": "round",
+  "fill_policy": "none_except_dots",
+  "_comment": "图标库。每个图标只由 path/circle/rect 原语组成，保证任何编辑器与任何渲染路径下观感一致。place() 由 renderer 负责缩放到 render_scale 指定尺寸，禁止逐图改动内部坐标。",
+
+  "icons": {
+    "mesopore": {
+      "desc": "介孔通道（两端开口的管道）",
+      "prims": [
+        { "t": "path", "d": "M3,7 L3,17 A9,4 0 0 0 21,17 L21,7", "fill": "none" },
+        { "t": "path", "d": "M6.5,7 L6.5,16", "fill": "none" },
+        { "t": "path", "d": "M17.5,7 L17.5,16", "fill": "none" }
+      ]
+    },
+    "micropore": {
+      "desc": "微孔（更窄的直通道）",
+      "prims": [
+        { "t": "path", "d": "M8,3 L8,21 M16,3 L16,21", "fill": "none" }
+      ]
+    },
+    "ion": {
+      "desc": "离子（带电荷标记的圆）",
+      "prims": [
+        { "t": "circle", "cx": 12, "cy": 12, "r": 6.5, "fill": "none" },
+        { "t": "path", "d": "M12,8.5 L12,15.5 M8.5,12 L15.5,12", "fill": "none" }
+      ]
+    },
+    "electron": {
+      "desc": "电子转移（小点 + 短轨）",
+      "prims": [
+        { "t": "circle", "cx": 7, "cy": 12, "r": 2.2, "fill": "dot" },
+        { "t": "path", "d": "M11,12 L21,12", "fill": "none" }
+      ]
+    },
+    "heat": {
+      "desc": "升温/热处理（三条上升波）",
+      "prims": [
+        { "t": "path", "d": "M8,20 C11,16 5,12 8,8 C11,4 5,2 8,1", "fill": "none" },
+        { "t": "path", "d": "M14,20 C17,16 11,12 14,8 C17,4 11,2 14,1", "fill": "none" },
+        { "t": "path", "d": "M20,20 C23,16 17,12 20,8", "fill": "none" }
+      ]
+    },
+    "catalyst": {
+      "desc": "催化位点（菱形标记）",
+      "prims": [
+        { "t": "path", "d": "M12,4 L20,12 L12,20 L4,12 Z", "fill": "none" },
+        { "t": "circle", "cx": 12, "cy": 12, "r": 2.0, "fill": "dot" }
+      ]
+    },
+    "selectivity": {
+      "desc": "选择性（漏斗）",
+      "prims": [
+        { "t": "path", "d": "M4,4 L20,4 L14,12 L14,20 L10,20 L10,12 Z", "fill": "none" }
+      ]
+    },
+    "diffusion": {
+      "desc": "扩散（同心波前）",
+      "prims": [
+        { "t": "circle", "cx": 12, "cy": 12, "r": 3.0, "fill": "dot" },
+        { "t": "path", "d": "M12,4 A8,8 0 1 0 12,20 A8,8 0 1 0 12,4 Z", "fill": "none" }
+      ]
+    },
+    "sample": {
+      "desc": "样品（试管）",
+      "prims": [
+        { "t": "path", "d": "M9,3 L9,17 A3,3 0 0 0 15,17 L15,3 Z", "fill": "none" },
+        { "t": "path", "d": "M7,3 L17,3", "fill": "none" }
+      ]
+    },
+    "instrument": {
+      "desc": "仪器读数（表盘）",
+      "prims": [
+        { "t": "circle", "cx": 12, "cy": 13, "r": 7.5, "fill": "none" },
+        { "t": "path", "d": "M12,13 L16,9", "fill": "none" },
+        { "t": "path", "d": "M9,20 L15,20", "fill": "none" }
+      ]
+    },
+    "compare": {
+      "desc": "对照（双向箭头）",
+      "prims": [
+        { "t": "path", "d": "M4,12 L20,12", "fill": "none" },
+        { "t": "path", "d": "M4,12 L8,8 M4,12 L8,16", "fill": "none" },
+        { "t": "path", "d": "M20,12 L16,8 M20,12 L16,16", "fill": "none" }
+      ]
+    },
+    "process_flow": {
+      "desc": "工艺流向（带拐角箭头）",
+      "prims": [
+        { "t": "path", "d": "M3,19 L3,9 A6,6 0 0 1 9,3 L21,3", "fill": "none" },
+        { "t": "path", "d": "M17,0 L21,3 L17,6", "fill": "none" }
+      ]
+    }
+  },
+
+  "alias_policy": {
+    "_comment": "输入里出现未登记图标名时的处置顺序：先查 aliases，再查 keyword_hints，都查不到则回退到 fallback 并在 uncertainty 写明——绝不静默换一个'差不多'的图标。",
+    "aliases": {
+      "pore": "mesopore",
+      "channel": "mesopore",
+      "nanopore": "micropore",
+      "micro_channel": "micropore",
+      "cation": "ion",
+      "anion": "ion",
+      "adsorbate": "sample",
+      "temperature": "heat",
+      "calcination": "heat",
+      "sintering": "heat",
+      "site": "catalyst",
+      "active_site": "catalyst",
+      "conversion": "compare",
+      "yield": "compare",
+      "detector": "instrument",
+      "analyzer": "instrument",
+      "transport": "diffusion",
+      "migration": "diffusion"
+    },
+    "keyword_hints": {
+      "heat": ["heat", "thermal", "calcina", "temperature", "\u70ed", "\u711a\u70e7"],
+      "ion": ["ion", "\u79bb\u5b50", "cation", "anion"],
+      "mesopore": ["pore", "\u5b54", "meso"],
+      "micropore": ["micro", "\u5fae\u5b54"],
+      "catalyst": ["catalys", "catal", "\u50ac\u5316"],
+      "selectivity": ["selectiv", "\u9009\u62e9"],
+      "diffusion": ["diffus", "\u6269\u6563", "\u4f20\u8d28"],
+      "instrument": ["instrument", "\u4eea\u5668", "detector", "analy"],
+      "compare": ["compare", "\u5bf9\u6bd4", "\u5bf9\u7167"],
+      "electron": ["electron", "\u7535\u5b50", "redox", "\u6c27\u5316\u8fd8\u539f"],
+      "sample": ["sample", "\u6837\u54c1", "\u8f7d\u4f53"],
+      "process_flow": ["flow", "\u6d41\u7a0b", "\u5de5\u827a", "process"]
+    },
+    "fallback": "generic_marker"
+  },
+
+  "generic_marker": {
+    "desc": "输入未登记图标名时的兜底标记（显式区别于任何真实图标）",
+    "prims": [
+      { "t": "circle", "cx": 12, "cy": 12, "r": 8.0, "fill": "none" },
+      { "t": "path", "d": "M12,8 L12,16 M8,12 L16,12", "fill": "none" }
+    ]
+  }
+}
