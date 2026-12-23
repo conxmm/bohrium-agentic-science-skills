@@ -1,0 +1,133 @@
+{
+  "mapping_version": "1.0.0",
+  "_comment": "素材对应关系（asset-to-stage mapping）模板。它回答的唯一问题是：**给定素材/对象，应该出现在哪张图的哪个阶段、用哪个图标、什么语义色**。渲染器与审计都读这一份，因此'新增一张图时沿用已确认的素材与样式'是机制保证的，不靠模型记忆。",
+
+  "asset_kinds": {
+    "icon": "来自 icons/library.json 的矢量图标，可无损缩放到任意尺寸",
+    "shape": "来自 style_config.json objects 的对象画法（node/channel/particle/axis/...）",
+    "token_group": "一组颜色/线宽/字号的语义别名（如 positive_soft）",
+    "label_style": "标签排版规格（字号档 + 是否多行 + 对齐）",
+    "note": "本 Skill 使用矢量素材而非位图素材：位图无法跨分辨率与跨编辑器保持一致，且位图是二进制、不能进提交包。若案例给的是位图素材，见 docs/LIMITS.md 的处置规则。"
+  },
+
+  "role_legend": {
+    "feed": "进料/上游",
+    "process": "过程/主体变化",
+    "product": "产物/下游",
+    "characterization": "表征/读数",
+    "comparison": "对照/平行组",
+    "annotation": "轴、图例、注释等非节点元素"
+  },
+
+  "defaults": {
+    "icon_size": 22,
+    "icon_position": "above_label",
+    "label_anchor": "middle",
+    "label_max_lines": 2,
+    "line_height_ratio": 1.22,
+    "semantic": "accent",
+    "shape": "node",
+    "role": "process"
+  },
+
+  "resolution_order": [
+    "1. assets[].id 精确匹配 case 里声明的素材 id",
+    "2. assets[].aliases 命中",
+    "3. icons/library.json alias_policy.aliases",
+    "4. icons/library.json alias_policy.keyword_hints（按登记顺序，先命中先用）",
+    "5. icon_fallback = generic_marker，并在 uncertainty 记录未匹配的对象名"
+  ],
+
+  "assets": [
+    {
+      "id": "raw-material",
+      "aliases": ["feedstock", "precursor", "原料", "前驱体"],
+      "kind": "icon",
+      "icon": "sample",
+      "shape": "node_tinted",
+      "semantic": "neutral",
+      "role": "feed",
+      "label_style": "node_label_cjk"
+    },
+    {
+      "id": "heat-treatment",
+      "aliases": ["calcination", "annealing", "煅烧", "焙烧", "热处理"],
+      "kind": "icon",
+      "icon": "heat",
+      "shape": "node_tinted",
+      "semantic": "catalyst",
+      "role": "process",
+      "label_style": "node_label_cjk"
+    },
+    {
+      "id": "catalyst-site",
+      "aliases": ["active-site", "催化位点", "活性中心"],
+      "kind": "icon",
+      "icon": "catalyst",
+      "shape": "node_tinted",
+      "semantic": "catalyst",
+      "role": "process",
+      "label_style": "node_label_cjk"
+    },
+    {
+      "id": "mesopore-channel",
+      "aliases": ["mesopore", "介孔", "孔道"],
+      "kind": "icon",
+      "icon": "mesopore",
+      "shape": "channel",
+      "semantic": "accent",
+      "role": "process",
+      "label_style": "node_label_cjk"
+    },
+    {
+      "id": "ion-species",
+      "aliases": ["ion", "cation", "离子", "阳离子"],
+      "kind": "shape",
+      "icon": "ion",
+      "shape": "particle",
+      "semantic": "accent",
+      "role": "process",
+      "label_style": "node_label_cjk"
+    },
+    {
+      "id": "product",
+      "aliases": ["product", "产物", "output"],
+      "kind": "icon",
+      "icon": "sample",
+      "shape": "node_tinted",
+      "semantic": "positive",
+      "role": "product",
+      "label_style": "node_label_cjk"
+    },
+    {
+      "id": "instrument-readout",
+      "aliases": ["detector", "analyzer", "仪器", "表征读数"],
+      "kind": "icon",
+      "icon": "instrument",
+      "shape": "node_tinted",
+      "semantic": "neutral",
+      "role": "characterization",
+      "label_style": "node_label_cjk"
+    },
+    {
+      "id": "control-group",
+      "aliases": ["control", "baseline", "对照", "空白组"],
+      "kind": "icon",
+      "icon": "compare",
+      "shape": "node_tinted",
+      "semantic": "neutral",
+      "role": "comparison",
+      "label_style": "node_label_cjk"
+    },
+    {
+      "id": "treatment-group",
+      "aliases": ["treatment", "实验组", "处理组"],
+      "kind": "icon",
+      "icon": "selectivity",
+      "shape": "node_tinted",
+      "semantic": "highlight",
+      "role": "comparison",
+      "label_style": "node_label_cjk"
+    }
+  ]
+}
