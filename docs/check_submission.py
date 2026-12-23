@@ -14,6 +14,14 @@ import re
 import sys
 from pathlib import Path
 
+# Windows 控制台常是 GBK，中文/特殊字符会直接抛 UnicodeEncodeError。
+# 统一把输出转成 UTF-8 + replace，保证检查器本身永不因为打印而崩。
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
+    except (AttributeError, ValueError):
+        pass
+
 TEXT_EXT = {
     ".md", ".txt", ".json", ".jsonl", ".yaml", ".yml", ".toml", ".csv", ".tsv",
     ".tex", ".py", ".sh", ".js", ".mjs", ".ts", ".html", ".css", ".svg", ".xml",
@@ -108,11 +116,25 @@ def check_skill(skill_dir: Path) -> tuple[list[str], list[str], list[str]]:
             if pat.search(text):
                 errors.append(f"疑似凭据 {label} 出现在 {f.relative_to(skill_dir)}")
 
+    # 4b. BOM 检测：GITHUB_URL.txt / JSON / YAML 带 BOM 会让平台解析失败
+    BOM_CRITICAL = {".json", ".jsonl", ".yaml", ".yml", ".csv", ".toml"}
+    for f in files:
+        try:
+            raw = f.read_bytes()[:3]
+        except OSError:
+            continue
+        if raw == b"\xef\xbb\xbf":
+            rel = f.relative_to(skill_dir)
+            if f.name == "GITHUB_URL.txt" or f.suffix.lower() in BOM_CRITICAL:
+                errors.append(f"文件带 UTF-8 BOM，会被平台按字面读入: {rel}")
+            else:
+                warnings.append(f"文件带 UTF-8 BOM: {rel}")
+
     # 5. SKILL.md frontmatter
     skill_md = skill_dir / "SKILL.md"
     if skill_md.is_file():
-        head = skill_md.read_text(encoding="utf-8", errors="ignore")
-        if not head.lstrip().startswith("---"):
+        head = skill_md.read_text(encoding="utf-8-sig", errors="ignore").lstrip()
+        if not head.startswith("---"):
             errors.append("SKILL.md 缺少 YAML frontmatter（必须以下一行 --- 开头）")
         else:
             fm = head.split("---", 2)[1] if head.count("---") >= 2 else ""
