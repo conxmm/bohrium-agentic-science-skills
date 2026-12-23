@@ -1,0 +1,246 @@
+{
+  "config_version": "1.0.0",
+  "config_id": "series-style/generic-scientific/v1",
+  "_comment": "系列图样式配置（style config）。这是整套图唯一的视觉真值来源：tokens 定义取值域，renderer 只允许使用这里出现的值。新增图稿时只改 figures/*.json，不改本文件；确需扩展时必须显式加 token 并升 config_version，由 audit 检出越域使用。",
+
+  "canvas": {
+    "background": "#ffffff",
+    "margin": { "top": 34, "right": 26, "bottom": 40, "left": 26 },
+    "default_width": 820,
+    "min_height": 300,
+    "gutter": 26,
+    "title_gap": 12
+  },
+
+  "palette": {
+    "roles": {
+      "canvas": "#ffffff",
+      "ink_primary": "#1f2b3a",
+      "ink_secondary": "#4a5568",
+      "ink_muted": "#7b8794",
+      "rule": "#d9dee5",
+      "node_fill": "#ffffff",
+      "accent": "#1f6feb",
+      "accent_soft": "#e7f0fd",
+      "catalyst": "#c2410c",
+      "catalyst_soft": "#fdeadd",
+      "positive": "#0f766e",
+      "positive_soft": "#dcf2ef",
+      "negative": "#b42318",
+      "negative_soft": "#fde8e6",
+      "neutral": "#98a2b3",
+      "neutral_soft": "#f3f4f6",
+      "highlight": "#a16207",
+      "highlight_soft": "#fbf1dc"
+    },
+    "semantic_roles": ["accent", "catalyst", "positive", "negative", "neutral", "highlight"],
+    "note": "每个 semantic 角色都必须同时登记 <role> 与 <role>_soft；renderer 只允许取这里出现过的 hex，取不到就报错而不是现场生成新的颜色。"
+  },
+
+  "stroke_widths": { "hair": 0.6, "thin": 1.0, "base": 1.4, "strong": 2.2, "node": 1.6 },
+
+  "type_scale": {
+    "caption": 10,
+    "panel_tag": 11,
+    "axis": 11,
+    "legend": 11.5,
+    "body": 13,
+    "node_label": 12.5,
+    "title": 16,
+    "line_height_ratio": 1.22
+  },
+
+  "radii": { "node": 8, "chip": 4, "panel": 6, "flow": 10 },
+
+  "spacing": { "unit": 8, "tight": 4, "loose": 16, "panel_pad": 12 },
+
+  "arrow": { "head": 7.5, "dash": "5 4", "style": "solid" },
+
+  "forbidden": {
+    "gradient": "禁用渐变：跨图渲染器与 Pillow 预览无法保证一致",
+    "shadow": "禁用投影/发光：各编辑器与 PDF 导出表现不一致",
+    "text_on_line": "禁止把文字压在流程线上；标签空白区必须避让",
+    "free_font": "禁止使用 style config 之外的字族"
+  },
+
+  "fonts": {
+    "roles": {
+      "sans_cjk": {
+        "family_label": "Microsoft YaHei",
+        "css_family": "Microsoft YaHei",
+        "filenames": ["msyh.ttc", "NotoSansSC-VF.ttf", "NotoSansSC-Regular.otf", "SourceHanSansSC-Regular.otf", "wqy-zenhei.ttc"],
+        "search_paths": ["C:/Windows/Fonts/msyh.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"],
+        "required_groups": ["cjk", "latin"],
+        "usage": "正文标签、节点名、中文注解"
+      },
+      "sans_cjk_bold": {
+        "family_label": "Microsoft YaHei Bold",
+        "css_family": "Microsoft YaHei",
+        "filenames": ["msyhbd.ttc", "NotoSansSC-VF.ttf", "SourceHanSansSC-Bold.otf"],
+        "search_paths": ["C:/Windows/Fonts/msyhbd.ttc"],
+        "required_groups": ["cjk", "latin"],
+        "usage": "图题、面板号、需要强调的节点名"
+      },
+      "heiti_alt": {
+        "family_label": "SimHei",
+        "css_family": "SimHei",
+        "filenames": ["simhei.ttf", "NotoSansSC-VF.ttf"],
+        "search_paths": ["C:/Windows/Fonts/simhei.ttf"],
+        "required_groups": ["cjk", "latin"],
+        "usage": "备用无衬线（家族缺粗体时的退路）"
+      },
+      "math_symbol": {
+        "family_label": "Arial",
+        "css_family": "Arial, Helvetica, sans-serif",
+        "filenames": ["arial.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf"],
+        "search_paths": ["C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"],
+        "required_groups": ["latin", "symbols"],
+        "usage": "单位与科学符号回退（± ° μ Ω Δ ≥）"
+      }
+    },
+    "size_unit": "px@96dpi",
+    "never_bundle": true,
+    "_comment": "检测顺序 = search_paths → filenames×系统字体目录 → font-discovery/fc-list。全部失败时降级到已接受的中文字体，并写进 uncertainty。字体二进制绝不进提交包。"
+  },
+
+  "objects": {
+    "node": {
+      "shape": "rounded_rect",
+      "fill": "node_fill",
+      "stroke_role": "ink_primary",
+      "stroke_width": "node",
+      "label_font": "sans_cjk",
+      "label_size": "node_label",
+      "label_color": "ink_primary",
+      "headroom_ratio": 2.6,
+      "_comment": "同一对象在所有图里的默认画法：白底 + 深墨描边 + 圆角。semantic_role 为 accent/catalyst/positive/negative 的节点才会染色。"
+    },
+    "node_tinted": {
+      "shape": "rounded_rect",
+      "fill": "<semantic>_soft",
+      "stroke_role": "<semantic>",
+      "stroke_width": "node",
+      "label_font": "sans_cjk",
+      "label_size": "node_label",
+      "label_color": "ink_primary"
+    },
+    "channel": {
+      "shape": "channel",
+      "fill": "<semantic>_soft",
+      "stroke_role": "<semantic>",
+      "stroke_width": "base",
+      "label_font": "sans_cjk",
+      "label_size": "axis",
+      "label_color": "ink_primary",
+      "_comment": "孔道/管路：与节点同一套语义色，只是框内不再叠图标族里的图形；图例色块必须与它一致。"
+    },
+    "particle": {
+      "shape": "circle",
+      "fill": "<semantic>_soft",
+      "stroke_role": "<semantic>",
+      "stroke_width": "thin",
+      "label_font": "math_symbol",
+      "label_size": "axis",
+      "label_color": "ink_primary",
+      "radius": 9
+    },
+    "crystal_lattice": {
+      "shape": "polygon_grid",
+      "fill": "accent_soft",
+      "stroke_role": "accent",
+      "stroke_width": "thin",
+      "vertex_radius": 1.8,
+      "label_font": "math_symbol",
+      "label_size": "axis",
+      "label_color": "ink_primary"
+    },
+    "ion_connector": {
+      "shape": "rounded_elbow",
+      "stroke_role": "ink_secondary",
+      "stroke_width": "thin",
+      "dash": null,
+      "arrow_head": "arrow.head",
+      "label_font": "math_symbol",
+      "label_size": "axis",
+      "label_color": "ink_secondary",
+      "_comment": "连接线从节点边缘出发，不穿过文字；方向箭头与全系列同一尺寸。"
+    },
+    "comparison_bar": {
+      "shape": "filled_rect",
+      "fill": "<semantic>",
+      "opacity": 0.85,
+      "stroke": "none",
+      "label_font": "math_symbol",
+      "label_size": "axis",
+      "label_color": "ink_primary"
+    },
+    "step_badge": {
+      "shape": "circle_badge",
+      "fill": "<semantic>",
+      "stroke": "canvas",
+      "stroke_width": "thin",
+      "label_font": "sans_cjk_bold",
+      "label_size": "axis",
+      "label_color": "canvas",
+      "radius": 11
+    },
+    "axis": {
+      "shape": "line_plus_ticks",
+      "stroke_role": "ink_secondary",
+      "stroke_width": "thin",
+      "tick_len": 3.5,
+      "label_font": "math_symbol",
+      "label_size": "axis",
+      "label_color": "ink_secondary"
+    },
+    "legend": {
+      "shape": "swatch_row",
+      "swatch": "circle_or_rect_same_as_object",
+      "stroke_width": "hair",
+      "label_font": "sans_cjk",
+      "label_size": "legend",
+      "label_color": "ink_secondary",
+      "row_gap": 18
+    },
+    "panel_frame": {
+      "shape": "rounded_rect",
+      "fill": "none",
+      "stroke_role": "rule",
+      "stroke_width": "thin",
+      "label_font": "sans_cjk_bold",
+      "label_size": "panel_tag",
+      "label_color": "ink_primary"
+    }
+  },
+
+  "icons": {
+    "library": "icons/library.json",
+    "_comment": "图标是矢量原语（circle/path/rect）的集合，风格约束为：描边 1.4、无渐变、24×24 视图框、线帽 round。全部图共用同一份库，禁止逐图手改。",
+    "render_scale": [16, 18, 20, 24],
+    "stroke_width": "base",
+    "allow_partial_opacity": false
+  },
+
+  "layout": {
+    "orientation_policy": "preserve_input",
+    "_comment": "布局朝向是输入给定的科学语义，禁止为了好看而重排。renderer 只允许在 stage 框内调整留白。",
+    "align": "center_on_axis",
+    "equal_vertical_slot": true,
+    "allow_reorder": false
+  },
+
+  "audit": {
+    "text_position_tolerance_px": 1.5,
+    "min_contrast_body": 4.5,
+    "min_contrast_large": 3.0,
+    "max_distinct_colors": 18,
+    "require_node_count_match": true,
+    "require_asset_usage": true
+  },
+
+  "export": {
+    "svg": { "embed_fonts": false, "preserve_text_nodes": true, "precision": 2 },
+    "png": { "scale": 2.0, "dpi": 192 },
+    "naming": "{case_id}_{figure_id}"
+  }
+}
