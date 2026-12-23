@@ -1,0 +1,111 @@
+{
+  "case_id": "G01-EXAMPLE-SERIES",
+  "_comment": "示例 case（供开发者自测的合成样例，非平台测试数据、非正式结果）。3 张图覆盖 3 种常见系列型态：工艺流程串、对照分组条、表征示意。",
+  "task_type": "series_style_unification",
+  "figures": [
+    {
+      "figure_id": "fig1",
+      "title": "工艺流程图：前驱体经热处理形成介孔结构",
+      "panel_tag": "(a)",
+      "layout": "horizontal",
+      "width": 820,
+      "stages": [
+        {
+          "stage_id": "s1",
+          "assets": ["raw-material", "heat-treatment"],
+          "orientation": "left_to_right",
+          "nodes": [
+            { "node_id": "n1", "label": "前驱体", "asset": "raw-material" },
+            { "node_id": "n2", "label": "煅烧处理", "asset": "heat-treatment" },
+            { "node_id": "n3", "label": "介孔载体", "asset": "mesopore-channel" },
+            { "node_id": "n4", "label": "活性组分", "asset": "catalyst-site" }
+          ]
+        }
+      ],
+      "connectors": [
+        { "from": "n1", "to": "n2", "kind": "ion_connector", "label": "升温" },
+        { "from": "n2", "to": "n3", "kind": "ion_connector", "label": "" },
+        { "from": "n3", "to": "n4", "kind": "ion_connector", "label": "负载" }
+      ],
+      "legend": [
+        { "asset": "mesopore-channel", "text": "介孔通道" },
+        { "asset": "catalyst-site", "text": "活性位点" }
+      ]
+    },
+    {
+      "figure_id": "fig2",
+      "title": "对照实验：三组样品的性能比较",
+      "panel_tag": "(b)",
+      "layout": "vertical",
+      "width": 820,
+      "stages": [
+        {
+          "stage_id": "s1",
+          "assets": ["control-group", "treatment-group"],
+          "orientation": "top_to_bottom",
+          "nodes": [
+            { "node_id": "n1", "label": "空白组", "asset": "control-group" },
+            { "node_id": "n2", "label": "处理组 1", "asset": "treatment-group" },
+            { "node_id": "n3", "label": "处理组 2", "asset": "treatment-group" }
+          ]
+        }
+      ],
+      "bars": [
+        { "node_id": "b1", "label": "空白组", "value": 12, "semantic": "neutral" },
+        { "node_id": "b2", "label": "处理组 1", "value": 68, "semantic": "accent" },
+        { "node_id": "b3", "label": "处理组 2", "value": 91, "semantic": "positive" }
+      ]
+    },
+    {
+      "figure_id": "fig3",
+      "title": "表征示意：孔道内离子扩散与表面位点",
+      "panel_tag": "(c)",
+      "layout": "horizontal",
+      "width": 820,
+      "stages": [
+        {
+          "stage_id": "s1",
+          "assets": ["mesopore-channel", "ion-species", "catalyst-site", "instrument-readout"],
+          "orientation": "left_to_right",
+          "nodes": [
+            { "node_id": "n1", "label": "孔道入口", "asset": "mesopore-channel" },
+            { "node_id": "n2", "label": "离子迁移", "asset": "ion-species" },
+            { "node_id": "n3", "label": "表面位点", "asset": "catalyst-site" },
+            { "node_id": "n4", "label": "读数", "asset": "instrument-readout" }
+          ]
+        }
+      ],
+      "connectors": [
+        { "from": "n1", "to": "n2", "kind": "ion_connector", "label": "扩散" },
+        { "from": "n2", "to": "n3", "kind": "ion_connector", "label": "吸附" },
+        { "from": "n3", "to": "n4", "kind": "ion_connector", "label": "检测" }
+      ]
+    }
+  ],
+  "style_rules": {
+    "palette": { "source": "templates/style_config.json" },
+    "fonts": { "allowed": ["Microsoft YaHei", "Noto Sans SC", "SimHei"], "bilingual": false },
+    "icon_policy": "reuse-only",
+    "forbidden": ["gradient", "shadow", "free_font", "reorder_nodes", "change_orientation"],
+    "preserve": ["node_count", "orientation", "labels", "connector_direction"],
+    "layout_rules": {
+      "panel": { "gap": 22, "split": false },
+      "stage_order": "input",
+      "keep_branch_orientation": true
+    }
+  },
+  "output_contract": {
+    "required_files": [
+      "result.json",
+      "figures/*.svg",
+      "figures/*.png",
+      "style_resolved.json",
+      "asset_stage_map.json",
+      "audit_report.json"
+    ],
+    "figure_formats": ["svg", "png"],
+    "svg_must_be_editable": true,
+    "png_must_be_preview_of_same_svg_content": true,
+    "figure_count": 3
+  }
+}
