@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.2.0",
+  "description": "单位换算表。factor/offset 满足 base = value*factor + offset，因此严格可逆。新增单位只需在此登记，脚本无需改动。",
+  "quantities": {
+    "concentration": {
+      "base": "mg/L",
+      "units": {
+        "mg/L": {"factor": 1.0, "aliases": ["mg l-1", "mgl-1", "mg.l-1", "mg/l-1", "毫克/升"]},
+        "ug/L": {"factor": 0.001, "aliases": ["µg/L", "μg/L", "ug l-1", "ugl-1", "微克/升"]},
+        "ng/L": {"factor": 1e-06, "aliases": ["ng l-1", "ngl-1", "纳克/升"]},
+        "g/L": {"factor": 1000.0, "aliases": ["gl-1", "克/升"]},
+        "mg/mL": {"factor": 1000.0, "aliases": ["mg ml-1", "mg/ml"]},
+        "ug/mL": {"factor": 1.0, "note": "µg/mL 与 mg/L 数值恒等（1 µg/mL = 1 mg/L）。仪器常给 µg/mL 而数据字典写 mg/L，缺少此条会静默跳过换算。", "aliases": ["µg/mL", "μg/mL", "µg/ml", "μg/ml", "ug ml-1", "µg ml-1", "μg ml-1", "微克/毫升"]},
+        "ng/mL": {"factor": 0.001, "aliases": ["ng ml-1", "纳克/毫升"]},
+        "ppm": {"factor": 1.0, "note": "仅在水溶液、密度≈1 g/mL 时与 mg/L 等值，跨基质使用需人工确认", "aliases": ["parts per million"]}
+      }
+    },
+    "mass": {
+      "base": "g",
+      "units": {
+        "g": {"factor": 1.0, "aliases": ["gram", "克"]},
+        "mg": {"factor": 0.001, "aliases": ["毫克"]},
+        "ug": {"factor": 1e-06, "aliases": ["µg", "μg", "微克"]},
+        "kg": {"factor": 1000.0, "aliases": ["千克"]}
+      }
+    },
+    "volume": {
+      "base": "L",
+      "units": {
+        "L": {"factor": 1.0, "aliases": ["liter", "litre", "升"]},
+        "mL": {"factor": 0.001, "aliases": ["毫升"]},
+        "uL": {"factor": 1e-06, "aliases": ["µL", "μL", "微升"]}
+      }
+    },
+    "length": {
+      "base": "m",
+      "units": {
+        "m": {"factor": 1.0, "aliases": ["meter", "metre", "米"]},
+        "cm": {"factor": 0.01, "aliases": ["厘米"]},
+        "mm": {"factor": 0.001, "aliases": ["毫米"]},
+        "um": {"factor": 1e-06, "aliases": ["µm", "μm", "微米"]},
+        "nm": {"factor": 1e-09, "aliases": ["纳米"]}
+      }
+    },
+    "temperature": {
+      "base": "C",
+      "affine": true,
+      "units": {
+        "C": {"factor": 1.0, "offset": 0.0, "aliases": ["°C", "celsius", "摄氏度"]},
+        "K": {"factor": 1.0, "offset": -273.15, "aliases": ["kelvin", "开尔文"]},
+        "F": {"factor": 0.5555555555555556, "offset": -17.77777777777778, "aliases": ["°F", "fahrenheit", "华氏度"]}
+      }
+    }
+  },
+  "plausible_range": {
+    "concentration": [0.0, 1000000000.0],
+    "mass": [0.0, 1000000000.0],
+    "volume": [0.0, 1000000000.0],
+    "length": [0.0, 1000000000.0],
+    "temperature": [-273.15, 100000.0]
+  },
+  "conversion_policy": {
+    "unknown_unit": "不转换，status=unknown_src_unit，写入 uncertainty",
+    "same_unit": "status=same_unit，reversible=true",
+    "roundtrip_assertion": "对每个换算值做逆变换，|逆变换结果-原值| 必须为 0（浮点精确比较，因为 factor 为精确十进制幂）",
+    "precision": "换算后不做固定位数舍入；报告中按原字面量有效位展示"
+  }
+}
