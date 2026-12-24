@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.2.0",
+  "profile": "scientific-data-cleansing",
+  "description": "字段级清洗规则表。脚本只执行本文件声明的规则，不内置隐式策略。修改此文件即可改变行为，便于他人复核与增量更新。",
+  "missing": {
+    "four_way_classes": {
+      "ND": "not detected —— 仪器有读数但无信号，是真实的零水平下限，不是未知值",
+      "BDL": "below detection limit —— 原文写了 <LOD / BDL / ND 字样，是有方向的区间信息",
+      "MISSING": "录入缺失 —— 空白 / NA / -999 等存储占位，真值未知",
+      "ZERO": "真值 0 —— 字面 0 且字段语义允许 0",
+      "ok": "有效数值"
+    },
+    "never_conflate": [
+      "ND 与 MISSING 的统计含义不同：ND 可以按 LOD/2 计入，MISSING 计入会产生虚假精度",
+      "ZERO 不是缺失：把 0 当缺失填补会系统性抬高均值",
+      "BDL 与 ZERO 不可互换：BDL 是「小于某个正数」，ZERO 是「等于 0」"
+    ],
+    "bdl_literals": ["bdl", "n.d.", "nd", "<lod", "<loq", "<mdl", "<dl", "below lod", "below loq", "not detected", "below detection limit", "低于检出限", "未检出", "痕量", "trace"],
+    "missing_literals": ["", "na", "n/a", "nan", "null", "none", "nil", "missing", "md", "-", "--", "—", "?", "??", "tbd", "待测", "未测", "未填", "缺失", "无", "空", "不详"],
+    "numeric_sentinels": [-999.0, -9999.0, -99999.0, -888.0, -8888.0, 9999.0, 99999.0, 999999.0],
+    "sentinel_rule": "哨兵只在字段可取值范围不包含该值时成立。天然非负字段（浓度/计数/面积）里的 -999 判定为 MISSING；可为负字段（温度/残差/log 比）里的 -999 保留为真值。",
+    "fill_policy": {
+      "ND": "lod_over_sqrt2",
+      "BDL": "lod_half",
+      "MISSING": "leave_missing",
+      "ZERO": "keep_zero"
+    },
+    "fill_policy_rationale": {
+      "lod_over_sqrt2": "Helsel (2005, Environ. Sci. Technol.) 推荐用 LOD/sqrt(2) 作为低于检出限观测的点估计，因为 ND 的真实值分布在 [0, LOD) 上而非集中于 LOD/2。",
+      "lod_half": "LOD/2 是环境化学领域最常用的保守替代值（US EPA 惯例），对 BDL 这类有明确上界的记录足够。",
+      "leave_missing": "录入缺失没有上界也没有方向，任何填补都会引入不可验证的假设；默认不填，只打标记，把选择权交给下游统计。",
+      "keep_zero": "真值 0 必须保留，填补会改变分布形状与零膨胀结构。"
+    },
+    "lod_source_priority": ["data_dictionary", "bdl_literal", "empirical_estimate"],
+    "lod_empirical_rule": "字典未声明 LOD 时，取该列最小正值/10 作为经验估计，并在报告中标注 source=empirical_estimate。"
+  },
+  "outliers": {
+    "physical_bounds_priority": ["data_dictionary", "heuristic_by_unit", "none"],
+    "heuristic_by_unit": {
+      "concentration": {"lo": 0.0, "note": "浓度不可能为负"},
+      "mass": {"lo": 0.0, "note": "质量不可能为负"},
+      "count": {"lo": 0.0, "note": "计数不可能为负"},
+      "proportion": {"lo": 0.0, "hi": 1.0, "note": "比例/分数必然在 [0,1]"},
+      "ph": {"lo": 0.0, "hi": 14.0, "note": "pH 在常温水溶液中被定义为 0–14"},
+      "temperature_k": {"lo": 0.0, "note": "绝对零度是硬下限"}
+    },
+    "distribution_rules": {
+      "robust_z_mad": {"threshold": 3.5, "formula": "0.6745*(x-median)/MAD", "citation": "Iglewicz & Hoaglin 1993"},
+      "iqr_fence": {"k": 1.5, "formula": "Q1-1.5IQR .. Q3+1.5IQR", "citation": "Tukey 1977"}
+    },
+    "min_n_for_distribution": 5,
+    "decision": {
+      "out_of_bounds_and_extreme": "drop",
+      "out_of_bounds_only_usable_dist": "cap",
+      "out_of_bounds_without_dist": "keep_flagged",
+      "in_bounds_and_extreme": "keep_flagged",
+      "unit_slip_pattern": "unit_error_suspect",
+      "in_bounds_normal": "keep"
+    },
+    "decision_rationale": {
+      "keep_flagged_in_bounds": "物理边界内、分布上极端的观测，真实极值假设优先。剔除会造成选择偏倚（censoring bias），正确做法是保留并在下游用稳健统计量。",
+      "drop_out_of_bounds_and_extreme": "违反物理边界 + 分布极端，两条独立证据一致，可判为结构性不可能。",
+      "cap_out_of_bounds_only": "仅越界但分布上与主体连续，多是量纲正确的小误差，盖帽是可逆修正，比剔除更保守。",
+      "unit_error_suspect": "数值与列中位数呈 10 的整数幂关系（±1..3），是单位/量级写错的典型指纹（mg/L ↔ μg/L 即 1000 倍）。"
+    }
+  },
+  "duplicates": {
+    "key_priority": ["data_dictionary", "id_hint_and_uniqueness", "full_row"],
+    "id_hint_words": ["sample", "subject", "patient", "record", "id", "uid", "specimen", "run", "batch", "编号", "样本", "样品"],
+    "min_key_score": 60,
+    "compare_columns": "除主键外的全部列，归一化后比较",
+    "normalization": ["NFKC 全角转半角", "casefold 大小写折叠", "空白折叠", "剥离单位后缀", "去分隔符 _ - 空格 ."],
+    "seen_as_duplicate": {
+      "same_key": "精确重复：真实主键相同",
+      "normalized_equal": "近似重复：主键写法不同但归一化后其余列全等",
+      "not_duplicate": "主键不同且其余列也不同"
+    },
+    "keep_strategy": "most_complete",
+    "keep_strategy_note": "非空字段最多者优先，并列按原始行序取最先；保留顺序稳定才能复跑出同一结果。"
+  },
+  "formatting": {
+    "text_normalization": ["NFKC", "strip", "collapse_whitespace"],
+    "numeric_parsing": ["去千分位逗号", "全角符号折半角", "括号负数", "科学计数法", "Unicode 减号"],
+    "precision_policy": "按原始字面量有效位保留；舍入必登记 precision_loss",
+    "date_policy": "输出 ISO 8601；原始字符串保留在 *_raw 列；日/月顺序无法确定时不猜",
+    "timezone_policy": "原文无时区则声明 unknown，不假设本地时区",
+    "unit_conversion_table": "templates/units.json",
+    "unit_conversion_reversibility": "每个换算登记 factor/offset，往返误差必须为 0"
+  },
+  "reporting": {
+    "consistency_assertions": [
+      "报告 rows_out == 结果表行数",
+      "标记列计数之和 == 结果表行数",
+      "报告 post_imputation_missing == 标记列空值型计数",
+      "rows_in == rows_out + 各类删除数（行数守恒）"
+    ],
+    "on_assertion_failure": "status 降级为 partial，差异写入 uncertainty，不修改已产出的表"
+  }
+}
