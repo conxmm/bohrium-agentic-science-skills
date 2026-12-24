@@ -1,0 +1,213 @@
+{
+  "config_version": "1.1.0",
+  "_comment": "排版真值来源。渲染、换行、避让、审计都只从这份文件取值；任何越界都会被 typography_report.json 记下来。",
+  "fonts": {
+    "_comment": "不打包字体：只按名字+候选路径探测，找不到就降级并写 uncertainty。实测 msyh 缺 U+207B(⁻)、Arial 也缺，故 symbols 角色优先 seguisym/segoeui/times。",
+    "never_bundle": true,
+    "probe_order": [
+      "search_paths",
+      "system_dirs",
+      "font-discovery"
+    ],
+    "fallback_order": [
+      "sans_cjk",
+      "math_symbol",
+      "sans_latin",
+      "sans_cjk_bold"
+    ],
+    "roles": {
+      "sans_cjk": {
+        "label": "中文/混排正文（坐标轴名、图例、注释）",
+        "filenames": [
+          "msyh.ttc",
+          "NotoSansSC-VF.ttf",
+          "NotoSansCJK-Regular.ttc",
+          "SourceHanSansSC-Regular.otf",
+          "simhei.ttf",
+          "Deng.ttf",
+          "simsun.ttc"
+        ],
+        "search_paths": [
+          "C:/Windows/Fonts",
+          "/usr/share/fonts",
+          "/usr/local/share/fonts"
+        ],
+        "css_family": "Microsoft YaHei, Noto Sans SC, Source Han Sans SC, sans-serif",
+        "fallback_ok": true,
+        "required_groups": [
+          "cjk"
+        ]
+      },
+      "sans_cjk_bold": {
+        "label": "中文加粗（大标题、强调行）",
+        "filenames": [
+          "msyhbd.ttc",
+          "NotoSansSC-VF.ttf",
+          "NotoSansCJK-Bold.ttc",
+          "SourceHanSansSC-Bold.otf",
+          "simhei.ttf"
+        ],
+        "search_paths": [
+          "C:/Windows/Fonts",
+          "/usr/share/fonts",
+          "/usr/local/share/fonts"
+        ],
+        "css_family": "Microsoft YaHei, Noto Sans SC, sans-serif",
+        "fallback_ok": true,
+        "required_groups": [
+          "cjk"
+        ]
+      },
+      "sans_latin": {
+        "label": "英文/拉丁标签（英文版、双语第二行、图例英文）",
+        "filenames": [
+          "arial.ttf",
+          "DejaVuSans.ttf",
+          "NotoSans-Regular.ttf",
+          "LiberationSans-Regular.ttf"
+        ],
+        "search_paths": [
+          "C:/Windows/Fonts",
+          "/usr/share/fonts",
+          "/usr/local/share/fonts"
+        ],
+        "css_family": "Arial, Helvetica, DejaVu Sans, sans-serif",
+        "fallback_ok": true,
+        "required_groups": [
+          "latin"
+        ]
+      },
+      "math_symbol": {
+        "label": "科学符号（± ° μ Ω Δ α β ⁻¹ · ×）——必须实测 ⁻ 覆盖",
+        "filenames": [
+          "seguisym.ttf",
+          "segoeui.ttf",
+          "calibri.ttf",
+          "cambria.ttc",
+          "times.ttf",
+          "arial.ttf",
+          "DejaVuSans.ttf"
+        ],
+        "search_paths": [
+          "C:/Windows/Fonts",
+          "/usr/share/fonts"
+        ],
+        "css_family": "Segoe UI Symbol, Segoe UI, Calibri, Times New Roman, Arial, sans-serif",
+        "fallback_ok": true,
+        "required_groups": [
+          "latin",
+          "symbols",
+          "superscript"
+        ]
+      }
+    }
+  },
+  "type_scale": {
+    "_comment": "px, 画布坐标系。标签角色 -> 基准字号；实际渲染可在 [base*min_scale, base] 内收缩。",
+    "title": 13.0,
+    "axis_title": 11.5,
+    "axis_tick": 9.5,
+    "legend": 10.0,
+    "annotation": 10.0,
+    "label": 11.0,
+    "note": 8.5
+  },
+  "layout": {
+    "_comment": "换行/避让参数。min_scale 是字号下限比例：宁可缩到 0.62，也不截断文字。",
+    "line_height": 1.18,
+    "min_scale": 0.62,
+    "max_lines": 3,
+    "max_lines_cjk": 3,
+    "min_gap": 4.0,
+    "max_shift": 24.0,
+    "shift_step": 4.0,
+    "bilingual_gap": 2.0,
+    "padding": {
+      "top": 2.0,
+      "right": 3.0,
+      "bottom": 2.0,
+      "left": 3.0
+    },
+    "protected_pad": 3.0
+  },
+  "wrap": {
+    "_comment": "不可断单元：这些模式内部绝不允许换行（否则单位与数值会分家，等于错）。",
+    "no_break_patterns": [
+      "[-−+]?\\d+(?:[.,]\\d+)?\\s*(?:%|‰|°C|°|[μµ]?[a-zA-Z][a-zA-Z0-9⁻¹²³⁴·/]*)",
+      "±\\s*[\\d.]+",
+      "\\([^()]{1,40}\\)",
+      "n\\s*=\\s*\\d+",
+      "[A-Z][a-z]?\\d+(?:[A-Z][a-z]?\\d*)*"
+    ],
+    "prefer_break_after": [
+      "/",
+      ",",
+      ";",
+      "·",
+      " "
+    ],
+    "avoid_leading": [
+      "%",
+      "‰",
+      "。",
+      "，",
+      ")",
+      "）",
+      "/"
+    ],
+    "hyphen_break_ok": true,
+    "cjk_break_any": true
+  },
+  "language": {
+    "_comment": "语言版本策略默认值；案例给出的 language 字段优先于此。",
+    "default_mode": "preserve",
+    "bilingual_order": [
+      "zh",
+      "en"
+    ],
+    "bilingual_separator": "newline",
+    "inline_separator": " / ",
+    "inline_when": {
+      "max_width_px": 150,
+      "min_size_px": 9.0
+    },
+    "zh_font_role": "sans_cjk",
+    "en_font_role": "sans_latin",
+    "symbol_font_role": "math_symbol",
+    "never_self_translate": true
+  },
+  "colors": {
+    "_comment": "只用于'新增或重排后的文字'，不碰底图任何颜色。",
+    "ink_primary": "#1a1a1a",
+    "ink_secondary": "#3c3c3c",
+    "ink_muted": "#5a5a5a",
+    "canvas": "#ffffff",
+    "raster_patch_fill": "auto"
+  },
+  "raster_patch": {
+    "_comment": "位图底图模式：只用于'案例给的是位图'且拿不到矢量底图时；产物为 PNG，不假装是矢量。",
+    "enabled": true,
+    "background_probe": "ring_median",
+    "ring_width": 4,
+    "erase_padding": 2,
+    "text_align": "center",
+    "max_patch_area_ratio": 0.25,
+    "allow_svg_wrapper": false
+  },
+  "audit": {
+    "_comment": "判定阈值。layout 相关指标全部可复算。",
+    "overlap_tolerance_px": 0.5,
+    "min_gap_px": 4.0,
+    "min_readable_size_px": 6.5,
+    "max_size_reduction": 0.45,
+    "require_zero_truncation": true,
+    "contrast_min": 3.0,
+    "qualifier_loss_must_be_zero": true
+  },
+  "export": {
+    "svg_precision": 2,
+    "png_scale": 2.0,
+    "png_background": "#ffffff",
+    "deterministic": true
+  }
+}
