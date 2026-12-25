@@ -731,6 +731,27 @@ def stage_report(
         n_dropped_outlier=n_dropped_outlier,
         n_dropped_other=0,
     )
+
+    # 换算汇总（供 Markdown 第 5 节使用），与 conversion_log.json 同源
+    conv_summary = []
+    for field, recs in (clean.get("conversions") or {}).items():
+        if not recs:
+            continue
+        errors = []
+        for rec in recs:
+            back = formats.invert_transform(rec.get("value_out"), rec)
+            if back is not None and rec.get("value_in") is not None:
+                errors.append(abs(back - float(rec["value_in"])))
+        conv_summary.append({
+            "field": field,
+            "src_unit": recs[0].get("src_unit"),
+            "dst_unit": recs[0].get("dst_unit"),
+            "n_converted": len(recs),
+            "n_skipped": 0,
+            "roundtrip_max_abs_err": max(errors) if errors else 0.0,
+            "status": "converted",
+        })
+    report["conversions"] = conv_summary
     return report
 
 
@@ -937,6 +958,7 @@ def run(input_path: str, out_dir: str, *, dry_run: bool = False) -> Dict[str, An
             "handling": "每行附判据与证据，可逐条复核；如需保留请改策略为 flag/cap",
         })
     if not ctx.dictionary:
+        status = "partial"
         uncertainty.append({
             "about": "data_dictionary",
             "why": "case 未提供数据字典",
