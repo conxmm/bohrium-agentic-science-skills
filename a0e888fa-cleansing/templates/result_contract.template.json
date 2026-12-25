@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.1.0",
+  "description": "result.json 输出契约模板。脚本按此模板保证字段齐全；case.json 提供的 output_contract 会覆盖/追加这里的键。",
+  "core_fields": [
+    "case_id",
+    "status",
+    "summary",
+    "main_result",
+    "evidence",
+    "artifacts",
+    "rules_applied",
+    "uncertainty",
+    "changes"
+  ],
+  "status_values": {
+    "ok": "五类处理全部完成，全部一致性断言通过",
+    "partial": "主体完成，但存在未通过断言、未声明语义或降级路径，已在 uncertainty 说明",
+    "failed": "无法产出可用结果（输入缺失/不可解析/空表），已附错误信息"
+  },
+  "main_result_shape": {
+    "cleaned_table": "<相对 /app/output 的文件名>",
+    "rows_in": "int",
+    "rows_out": "int",
+    "columns": ["str"],
+    "five_focus_coverage": {
+      "missing_values": "bool",
+      "outliers": "bool",
+      "duplicates": "bool",
+      "format_conversion": "bool",
+      "quality_report": "bool"
+    },
+    "counts": {
+      "missing_cells_by_class": {"ND": "int", "BDL": "int", "MISSING": "int", "ZERO": "int"},
+      "duplicate_rows_removed": "int",
+      "outlier_rows_flagged": "int",
+      "conversions_applied": "int"
+    }
+  },
+  "evidence_item": {
+    "claim": "str —— 一条可核验的具体结论",
+    "source": "str —— 文件 + 章节/行号/表号",
+    "kind": "table | figure | section | citation | log"
+  },
+  "artifact_item": {
+    "path": "str —— /app/output 下真实存在的文件",
+    "kind": "table | report | log | json | figure",
+    "note": "str"
+  },
+  "rules_applied_item": {
+    "rule": "str —— 规则名，与 templates/cleaning_rules.json 的键对应",
+    "target": "str —— 作用对象（字段名 or 'all'）",
+    "effect": "str —— 影响的条目数或范围"
+  },
+  "hard_requirements": [
+    "case_id 必须原样回填 case.json 的值",
+    "evidence 里的每条结论必须可由 artifacts 中的文件复核",
+    "未实际运行的检查不得写入 evidence",
+    "artifacts.path 必须真实存在，否则降级为 partial"
+  ]
+}
