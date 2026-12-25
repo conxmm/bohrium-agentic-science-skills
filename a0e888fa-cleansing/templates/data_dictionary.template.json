@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.2.0",
+  "description": "数据字典模板。填入本文件的字段语义后，清洗结论的每一条都能回溯到来源。留空的字段表示「字典未声明该语义」，脚本会显式降级到启发式规则并在 uncertainty 里记录。",
+  "case_id": "<必填：与 case.json 的 case_id 一致>",
+  "fields": {
+    "<列名>": {
+      "type": "numeric | categorical | datetime | text | identifier",
+      "unit": "<如 mg/L；无单位写 null>",
+      "quantity": "concentration | mass | volume | length | temperature | count | proportion | ph | null",
+      "role": "key | measure | group | time | note",
+      "can_be_negative": false,
+      "physical": {
+        "lo": null,
+        "hi": null,
+        "lo_rule": "如 光学密度不可能为负",
+        "hi_rule": "如 溶解氧不超过饱和浓度"
+      },
+      "detection_limit": {
+        "value": null,
+        "source": "instrument_manual | lab_sop | provider_declared | null"
+      },
+      "date_format": "<如 %d/%m/%Y；未声明则日/月歧义不猜>",
+      "allowed_values": [],
+      "notes": "<该字段的口径、来源或注意事项>"
+    }
+  },
+  "primary_key": ["<真实主键列名，可多列>"],
+  "target_unit": {
+    "<列名>": "<清洗后统一到哪个单位；留空表示不做单位换算>"
+  },
+  "semantics_notes": [
+    "本模板只声明语义，不声明处理动作；处理动作由 templates/cleaning_rules.json 决定",
+    "physical.lo/hi 为空时脚本不会臆造边界，只在 uncertainty 里标注「物理边界未声明」"
+  ]
+}
