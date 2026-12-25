@@ -1,22 +1,22 @@
 ---
-name: publication-ready-figure
-description: Turns a research data table into a publication-ready figure with an explainable chart choice — infers the data shape, selects a chart type from a rule table and records why other chart types were rejected, maps data to position/length/color channels with a palette checked against WCAG contrast and grayscale separation, keeps every plotted point traceable to a source-table row, writes a caption that stands alone, and exports vector SVG plus a PNG preview. Use when someone has measurement data and needs a figure for a paper, report, or slide, or needs to know whether an existing figure actually matches its data.
+name: multi-step-analysis-pipeline
+description: Runs a research analysis as an explicit multi-stage pipeline — import, field processing, statistics, figure, report — where every stage records its input, rule, result and failure state so a failure can be located instead of restarting, derived quantities such as within-subject delta are declared, missing rows are dropped and counted rather than silently zeroed, and every number in the final report traces back to a stage intermediate. Use when someone hands over a raw table with a one-line request like "compare these arms and give me something for the group meeting", or when an analysis has to be reproducible end to end.
 ---
 
-# 科研数据可视化（选型可解释 / 编码可核查 / 导出可投稿）
+# 多步骤数据分析流水线（五段编排 / 每段四元组 / 数字可回溯）
 
 ## 1. 用途与适用条件
 
-面向「一张测量表 → 一幅能直接进入投稿或正式报告的图」的任务。
+科研人员交给 Agent 的往往是一批原始表格加一句话需求：「这份记录里缺失和重复怎么处理，几个组之间有没有差异，最后给我一份能放组会材料的说明」。这类任务的真实形态是**多步骤编排**，任何一步口径走偏，后面全部失真。
 
-**触发条件**：`/input/case.json` 提供数据表（`materials.data_csv` 或同类键），且任务要求出图 / 图表选型 / 图注 / 发表级导出中的任意一项。
+**触发条件**：`/input/case.json` 提供原始数据表（`materials.data_csv` 或同类键），且任务要求「从原始表推进到可交回的报告」而不是单一计算。
 
 **明确不做**：
 
-- 不做统计推断（p 值、显著性标记来自统计技能，本技能只负责画）；
-- 不美化既有图片、不做后期修图；
-- 不自行推算误差线：源表没有误差列就不画，并在图注说明「这不是省略，是数据里没有」；
-- 不做平滑、插值、拟合曲线——图上每个点都对应源表的一行。
+- 不做实验设计、不做论文写作；
+- 不在某段失败后假装后面的段落成功——失败段标 `failed`，后续段标 `blocked`；
+- 不静默丢行：剔除多少行、按什么规则剔的，逐段记录；
+- 不自行补造图形：出图失败就如实报告，不塞占位图。
 
 ## 2. 输入
 
@@ -25,80 +25,72 @@ description: Turns a research data table into a publication-ready figure with an
 | 字段 | 作用 | 缺省行为 |
 |---|---|---|
 | `case_id` | 结果标识 | `unknown` |
-| `materials.data_csv` / `data` / `dataset` | 数据表路径 | 逐 `rglob` 兜底 |
-| `materials.figure_spec` | `question` / `data_types` / `must_show` / `export` | 从列名推断数据形态 |
+| `materials.data_csv` / `data` / `dataset` | 原始数据表 | 逐 `rglob` 兜底 |
+| `materials.pipeline_spec` | `stages` / `must_record` | 用内置五段编排 |
 | `output_contract.required_fields` | 必须回填的顶层字段 | 空 |
 
-自动识别的列角色：分组列（`group`/`arm`/`treatment`/`condition`）、x 列（`time_h`/`time`/`t`/`day`）、y 列（`response`/`value`/`outcome`/`y`）、误差列（`sem`/`se`/`sd`/`std`/`error`）、重复数列（`n`/`count`）。
+自动识别的关键列：分组列（`arm`/`group`/`treatment`/`condition`）、前测列（`baseline`/`pre`/`before`/`t0`）、后测列（`followup`/`post`/`after`/`t1`）。识别不到前测/后测时，取分组列之外的数值列前两列。
 
 ## 3. 输出
 
 ```bash
-python3 scripts/plot_figure.py --input /input/case.json --out /app/output
+python3 scripts/multistep.py --input /input/case.json --out /app/output
 ```
 
 | 文件 | 内容 |
 |---|---|
-| `figure.svg` | 矢量主图（投稿首选，文字可编辑） |
-| `figure_preview.png` | 光栅预览（约 300 dpi） |
-| `figure_provenance.json` | 每个数据点 → 源表行号的映射 |
-| `series_data.json` | 绘制所用序列的数值副本 |
-| `caption.md` | 可独立阅读的图注 |
 | `result.json` | 契约字段齐全的结构化结果 |
+| `stages.json` | 每段 `{name, input, rule, result, failure_state, status, blocked_by}` |
+| `stats.json` | 描述统计与推断结果副本 |
+| `report.md` | 人读版报告（含每段状态表） |
+| `figure.svg` | 分组箱线图 |
 
-顶层字段：`case_id / status / summary / chart_choice_rationale / visual_encoding / figure_files / caption / uncertainty / evidence / artifacts / rules_applied / changes / contract_coverage`。
+顶层字段：`case_id / status / summary / stages / aggregate_numbers / figure_files / report / uncertainty / evidence / artifacts / rules_applied / changes / contract_coverage`。
 
-## 4. 执行步骤
+## 4. 执行步骤（五段）
 
-1. 定位 case 与数据表，逐编码解码 CSV，自动识别分隔符。
-2. 推断数据形态（时间序列 / 分类比较 / 分布 / 关系）与分析目的。
-3. 从规则表选图型，并**同时记录被否图型与否定理由**。
-4. 识别列角色，按组聚合为序列，保留每个点的源行号。
-5. 分配配色，并实算对比度与灰度差，不达标就换色。
-6. 生成 SVG：网格线 → 坐标轴 → 折线与误差线 → 标记点 → 图例 → 轴标目。
-7. 光栅化为 PNG；无外部工具时用内置几何重绘，保证预览与 SVG 同源同坐标。
-8. 生成图注：变量、单位、组别与 n、误差线定义、是否平滑、数据来源。
-9. 自检：`figure_files` 中每个路径都必须真实存在，否则降级并声明。
+| 段 | 输入 | 规则 | 失败态 |
+|---|---|---|---|
+| `import` | case.json | 逐编码解码、自动识别分隔符、记录行列数 | 找不到文件 / 空表 → `failed`，整条链终止 |
+| `field_processing` | 原始行 | 缺失与非数值**剔除并分类计数**，绝不当 0；派生 `delta = followup − baseline` | 清洗后无可用行 → `failed` |
+| `statistics` | 清洗后行 | 检验在 **delta** 上做（前测后测属同一受试者，不独立）；Welch t + Cohen's d | 分组 <2 或方差为 0 → 该段 `failed`，后续段标 `blocked` |
+| `figure` | 各组 delta | 箱线图（中位数 + IQR + 1.5×IQR 须），不画均值柱 | 绘图异常 → 该段 `failed`，报告仍产出 |
+| `report` | 各段中间产物 | 正文每个数字取自 stages，**不新增计算** | — |
 
-## 5. 判定规则（规则表）
+关键设计：**某段失败不影响已完成的段**。`import` 或 `field_processing` 失败才整体终止；`statistics` 失败时报告仍交付，只是明确写「未产出推断结论」并说明原因。
 
-**图型选择**（`choose_chart()`）：
+## 5. 判定规则
 
-| 数据形态 | 选中 | 明确否决并给出理由 |
-|---|---|---|
-| 时间序列 | 折线 + 误差线 | 柱图（丢失连续性、暗示类别）、饼图（无法表达时间维度） |
-| 分类比较 ≤5 类 | 分组柱图 | 饼图（角度不如位置易精确比较） |
-| 分类比较 >5 类 | 横向柱图 | 纵向柱（标签不可读） |
-| 分布 | 箱线/小提琴 | 只画均值柱（隐藏分布形状与双峰） |
-
-**编码优先级**：位置/长度 > 角度/面积。不用面积或角度夸大差异。
-
-**配色**：Okabe–Ito 色盲友好池，剔除对白底对比度 <3:1 的颜色，并贪心调整保证任意两色灰度差 ≥18（灰度打印可辨）。
+- **配对结构优先**：同一受试者的前测/后测不独立，比较对象是差值 delta，不是两组原始值。
+- **缺失处理**：剔除并计数，`aggregate_numbers.n_rows_dropped` 与 `missing_by_field` 同时记录。
+- **图型**：箱线图优先于均值柱——均值柱会掩盖分布形状与双峰。
+- **数字回溯**：`aggregate_numbers` 的每个键都必须能在 `stages[].result` 或 `stats.json` 中找到来源。
 
 ## 6. 异常处理
 
 | 场景 | 处理 | status |
 |---|---|---|
 | case.json 不可读 | failed + traceback 摘要 | `failed` |
-| 数据表为空 | failed | `failed` |
-| 缺分组/测量列 | failed，列出识别到的 header | `failed` |
-| 缺误差列 | 不画误差线，写进图注与 uncertainty | `ok` |
-| 无光栅化工具 | 内置几何重绘 PNG；仍失败则声明并降级 | `ok` / `partial` |
-| 类别数过多 | 切横向柱图 | `ok` |
+| 找不到数据表 | `import` 段失败，链条终止 | `failed` |
+| 空表 | 同上 | `failed` |
+| 分组数 <2 | `statistics` 段 failed，后续 blocked | `partial` |
+| 组内方差为 0 | 检验置空并说明 | `partial` |
+| 缺 pipeline_spec | 用内置五段并声明 | `ok` |
+| 绘图异常 | 该段 failed，报告仍出 | `partial` |
 
 ## 7. 自查清单
 
-- [ ] 每个数据点都能在 `figure_provenance.json` 里找到源表行号
-- [ ] `chart_choice_rationale.rejected_alternatives` 写了被否图型及原因
-- [ ] 配色对比度检查 `ok=true`，灰度差 ≥18
-- [ ] 图注含变量、单位、组别、n、误差线定义、平滑声明
-- [ ] `figure_files` 里的路径真实存在（不虚构预览文件）
-- [ ] 误差列缺失时没有自行编造误差线
+- [ ] 每个 stage 都含 `name/input/rule/result/failure_state`
+- [ ] 失败段标 `failed`、后续段标 `blocked`，没有假装成功
+- [ ] `aggregate_numbers` 里每个数字能回到某段结果
+- [ ] 剔除行数与原因已记录，不是静默丢数据
+- [ ] 前测/后测按配对处理（在 delta 上检验）
+- [ ] 报告里没有出现未真正算出的数字
 - [ ] 包内无 token/账号
 
 ## 8. 版本与依赖
 
-- 运行时：官方 DeepSeek Harness（Python 3.9+，标准库 + Pillow）
-- SVG 由本包手写生成，不依赖 matplotlib
-- PNG 光栅化优先级：`rsvg-convert` → `inkscape` → ImageMagick → `cairosvg` → 内置 Pillow 几何重绘
-- 已知限制：内置重绘只支持本包生成的图元（rect/line/circle/path/polyline/text），旋转文字在预览中跳过，SVG 本身正常
+- 运行时：官方 DeepSeek Harness（Python 3.9+，仅标准库）
+- `scripts/mstats.py`：描述统计、Welch t、Cohen's d、正则化不完全 beta
+- 图件为本包手写 SVG，无 matplotlib 依赖
+- 已知限制：分组 >2 时只做主比较（前两组）与描述统计，不做全对比多重比较
