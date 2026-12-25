@@ -1,0 +1,272 @@
+{
+  "rules_version": "1.1.0",
+  "_comment": "内置文字/符号修正规则。只做'缺陷修复'（错字、缺失符号、单位写法、全角半角），不做改写、不删限定语。案例提供的 correction_table / labels[].corrected 优先级永远高于本文件。",
+
+  "units": {
+    "known": [
+      "mg/L", "μg/mL", "µg/mL", "g/L", "mg/mL", "ng/mL", "μg/L", "mol/L", "mmol/L",
+      "μmol/L", "µmol/L", "nmol/L", "mM", "μM", "nM", "M",
+      "m/s", "m·s⁻¹", "cm/s", "km/h", "rpm", "r·min⁻¹",
+      "nm", "μm", "µm", "mm", "cm", "m", "km", "Å",
+      "s", "ms", "μs", "min", "h", "d",
+      "Pa", "kPa", "MPa", "GPa", "bar", "atm", "Torr",
+      "K", "°C", "°F",
+      "J", "kJ", "kJ/mol", "kJ·mol⁻¹", "eV", "W", "kW", "mW",
+      "V", "mV", "A", "mA", "Ω", "kΩ", "MΩ", "S", "mS", "μS",
+      "Hz", "kHz", "MHz", "GHz",
+      "g", "mg", "μg", "µg", "kg", "μL", "µL", "mL", "L",
+      "mol", "mmol", "μmol", "µmol", "mol%", "wt%", "vol%", "at%",
+      "wt.%", "vol.%", "ppm", "ppb", "wt", "vol", "BET", "S/Å"
+    ],
+    "no_space_before": ["%", "‰", "°", "′", "″"],
+    "preferred_per": "·",
+    "_comment": "known 用于限定单位间距规则的作用范围，避免把 'Figure2' 当 'Figure 2' 改。no_space_before 是 SI/ISO 80000 允许紧贴数值的符号。"
+  },
+
+  "symbols": {
+    "micro": ["μ", "µ"],
+    "ohm": "Ω",
+    "degree": "°C",
+    "plus_minus": "±",
+    "times": "×",
+    "delta": "Δ",
+    "alpha": "α",
+    "beta": "β",
+    "superscript_minus_one": "⁻¹",
+    "_comment": "本文件负责把 ASCII 近似写法统一到这些符号；不得把符号改成拼写（Ω→ohm 属倒退）。"
+  },
+
+  "rules": [
+    {
+      "id": "micro_sign",
+      "kind": "unit_symbol",
+      "why": "微符号 μ(U+03BC)/µ(U+00B5) 被写成 ASCII 'u'",
+      "patterns": [
+        { "find": "(?<![A-Za-z])([0-9.])\\s*u([gmlLM])", "replace": "\\1 μ\\2", "note": "ug/mL -> μg/mL 类" },
+        { "find": "\\bumol\\b", "replace": "μmol", "note": "umol -> μmol" },
+        { "find": "\\bumol/L\\b", "replace": "μmol/L" },
+        { "find": "\\bug/mL\\b", "replace": "μg/mL" },
+        { "find": "\\bug/L\\b", "replace": "μg/L" },
+        { "find": "\\bum\\b", "replace": "μm", "note": "um -> μm" },
+        { "find": "\\bumol\\b", "replace": "μmol" }
+      ]
+    },
+    {
+      "id": "ohm_sign",
+      "kind": "unit_symbol",
+      "why": "欧姆符号 Ω 被拼成 ohm/Ohm",
+      "patterns": [
+        { "find": "(\\d)\\s*(?:ohm|Ohm|OHM)\\b", "replace": "\\1 Ω" },
+        { "find": "\\bkohm\\b", "replace": "kΩ" },
+        { "find": "\\bMohm\\b", "replace": "MΩ" }
+      ]
+    },
+    {
+      "id": "degree_sign",
+      "kind": "unit_symbol",
+      "why": "温度缺度数符号，或把 ° 写成上标 o / 全角",
+      "patterns": [
+        { "find": "(\\d)\\s*(?:℃)", "replace": "\\1 °C", "note": "℃ -> °C（单一码位改为规范组合）" },
+        { "find": "(\\d)\\s*(?:º|˚|o|O)\\s*C\\b", "replace": "\\1 °C" },
+        { "find": "(\\d)\\s*°\\s*C", "replace": "\\1 °C" },
+        { "find": "(\\d)\\s*deg\\s*C\\b", "replace": "\\1 °C" }
+      ]
+    },
+    {
+      "id": "plus_minus",
+      "kind": "unit_symbol",
+      "why": "误差写法 ± 被写成 +/-、+−、+-",
+      "patterns": [
+        { "find": "(\\d)\\s*\\+\\s*/-\\s*(\\d)", "replace": "\\1 ± \\2" },
+        { "find": "(\\d)\\s*\\+/-\\s*", "replace": "\\1 ± " },
+        { "find": "(\\d)\\s*\\+-\\s*(?=\\d)", "replace": "\\1 ± " },
+        { "find": "(?<=[\\d.])\\s*\\+\\s*-\\s*(?=\\d)", "replace": " ± " },
+        { "find": "[+]\\s?−\\s?(\\d)", "replace": "± \\1" }
+      ]
+    },
+    {
+      "id": "multiplication_sign",
+      "kind": "unit_symbol",
+      "why": "乘号 × 被写成了字母 x/X",
+      "patterns": [
+        { "find": "(\\d)\\s*[xX]\\s*(10\\s*[⁻-]?\\s*[0-9²³⁴⁵⁶]+)", "replace": "\\1 × \\2" },
+        { "find": "(\\d)\\s*[xX]\\s*(\\d)", "replace": "\\1 × \\2" }
+      ]
+    },
+    {
+      "id": "greek_words",
+      "kind": "unit_symbol",
+      "why": "希腊字母被写成英文单词（Δ/α/β）",
+      "patterns": [
+        { "find": "\\bdelta\\s*T\\b", "replace": "ΔT" },
+        { "find": "\\bDelta\\s*T\\b", "replace": "ΔT" },
+        { "find": "\\balpha-?Fe\\b", "replace": "α-Fe" },
+        { "find": "\\bbeta-?Fe\\b", "replace": "β-Fe" },
+        { "find": "\\bDelta\\b", "replace": "Δ" },
+        { "find": "\\balpha\\b", "replace": "α" },
+        { "find": "\\bbeta\\b", "replace": "β" }
+      ]
+    },
+    {
+      "id": "power_sign",
+      "kind": "unit_symbol",
+      "why": "负一次幂写法不规范（m s-1 / m.s-1 / m/s 混用）",
+      "patterns": [
+        { "find": "([a-zA-Z])\\s*[·.\\s]\\s*s\\s*[-−]\\s*1\\b", "replace": "\\1·s⁻¹" },
+        { "find": "([a-zA-Z])\\s*/\\s*s\\b", "replace": "\\1/s" },
+        { "find": "mol\\s*[-−]\\s*1", "replace": "mol⁻¹" },
+        { "find": "cm\\s*[-−]\\s*3", "replace": "cm⁻³" }
+      ]
+    },
+    {
+      "id": "unit_spacing",
+      "kind": "unit_spacing",
+      "why": "数值与单位之间缺空格（SI 规范：有空格；% 与 ° 除外）",
+      "emphasis": true
+    },
+    {
+      "id": "unit_superscript",
+      "kind": "literal",
+      "why": "单位幂次写成裸数字（cm3/g、m2）——只收极高频的单位，不碰化学式（CO2 不动）",
+      "map": {
+        "cm3": "cm³",
+        "cm2": "cm²",
+        "mm3": "mm³",
+        "mm2": "mm²",
+        "dm3": "dm³",
+        "m3": "m³",
+        "m2": "m²",
+        "nm2": "nm²",
+        "L-1": "L⁻¹",
+        "g-1": "g⁻¹",
+        "mol-1": "mol⁻¹",
+        "h-1": "h⁻¹",
+        "min-1": "min⁻¹"
+      }
+    },
+    {
+      "id": "plus_minus_bare",
+      "kind": "regex",
+      "why": "± 在非数值场景被写成 +-（如 mean +- SD）",
+      "patterns": [
+        { "find": "\\+(?:\\s*)-(?!\\d)", "replace": "±" },
+        { "find": "\\+/-(?!\\s*\\d)", "replace": "±" }
+      ]
+    },
+    {
+      "id": "temperature_bare_c",
+      "kind": "regex",
+      "why": "温度值漏了度数符号（仅在明确温度语境下补，避免把库仑 C 改错）",
+      "patterns": [
+        { "find": "([ΔΔ]?T\\s*=\\s*)(\\d+(?:\\.\\d+)?)\\s*C\\b", "replace": "\\1\\2 °C" },
+        { "find": "(?i)(temperature[^0-9]{0,16})(\\d+(?:\\.\\d+)?)\\s*C\\b", "replace": "\\1\\2 °C" },
+        { "find": "(?i)(恒温|温度[:：]?\\s*)(\\d+(?:\\.\\d+)?)\\s*C\\b", "replace": "\\1\\2 °C" }
+      ]
+    },
+    {
+      "id": "sci_notation_exponent",
+      "kind": "regex",
+      "why": "科学计数法的指数写成连字符（5 × 10-3）",
+      "patterns": [
+        { "find": "(×\\s*10)\\s*-\\s*(\\d+)", "replace": "\\1⁻\\2" }
+      ]
+    },
+    {
+      "id": "dash_and_minus",
+      "kind": "regex",
+      "why": "用连字符当负号（−U+2212 才是数学负号）",
+      "patterns": [
+        { "find": "(?<=[\\s(（=])-(?=\\d)", "replace": "−" }
+      ]
+    },
+    {
+      "id": "fullwidth_latin_digit",
+      "kind": "char_map",
+      "why": "全角数字/拉丁字母混入标签（只转字母数字，中文标点保持全角）",
+      "_comment": "用 char_map 而不是 NFKC：NFKC 会把中文全角括号（），也转成半角，破坏中文排版习惯。",
+      "map_fullwidth_alnum": true
+    },
+    {
+      "id": "superscript_digits",
+      "kind": "char_map",
+      "why": "上标写成了 ^n 或 <sup>n</sup>",
+      "regex_map": [
+        { "find": "\\^(-?\\d)", "replace": "⁻\\1", "note": "^1 -> ⁻¹ 需再经数字映射" },
+        { "find": "<sup>(-?\\d)</sup>", "replace": "\\1" }
+      ]
+    },
+    {
+      "id": "typo_literals",
+      "kind": "literal",
+      "why": "科研图标签里最常见的拼写错误（保守清单，只收极高频、语义唯一）",
+      "map": {
+        "seperate": "separate",
+        "recieve": "receive",
+        "occured": "occurred",
+        "calcuated": "calculated",
+        "temperture": "temperature",
+        "temprature": "temperature",
+        "sampel": "sample",
+        "concentraion": "concentration",
+        "concentratoin": "concentration",
+        "pressure": "pressure",
+        "slectivity": "selectivity",
+        "selectivty": "selectivity",
+        "porcess": "process",
+        "catayst": "catalyst",
+        "catlysis": "catalysis",
+        "absorbtion": "absorption",
+        "adsorbtion": "adsorption",
+        "diffussion": "diffusion",
+        "perfromance": "performance",
+        "convertion": "conversion",
+        "yeild": "yield",
+        "strentgh": "strength",
+        "diffaction": "diffraction",
+        "morpholgy": "morphology",
+        "partical": "particle",
+        "sythesis": "synthesis",
+        "synthesize": "synthesize"
+      }
+    },
+    {
+      "id": "space_before_unit_punct",
+      "kind": "regex",
+      "why": "单位与标点之间多余空格",
+      "patterns": [
+        { "find": "\\s+([,;:)])", "replace": "\\1" },
+        { "find": "([(])\\s+", "replace": "\\1" }
+      ]
+    }
+  ],
+
+  "defect_probes": [
+    { "find": "(?<![A-Za-z])u[gmL]\\b", "label": "微符号写成 ASCII u" },
+    { "find": "\\d\\s*(?:℃|º|°)", "label": "温度符号不规范" },
+    { "find": "\\+\\s*/-|\\+−", "label": "± 写法不规范" },
+    { "find": "\\bohm\\b|\\bOhm\\b|\\bkohm\\b", "label": "Ω 被拼写" },
+    { "find": "\\bdelta\\b|\\balpha\\b|\\bbeta\\b", "label": "希腊字母被拼写" },
+    { "find": "\\d\\s*[xX]\\s*\\d", "label": "乘号写成 x" },
+    { "find": "\\d[a-zA-Z]{1,3}\\b", "label": "数值与单位之间缺空格" },
+    { "find": "[０-９Ａ-Ｚａ-ｚ]", "label": "全角字符混入" },
+    { "find": "\\b(seperate|recieve|occured|temperture|temprature|sampel|yeild|convertion)\\b", "label": "常见拼写错误" },
+    { "find": "[a-zA-Z]\\s*s\\s*[-−]\\s*1\\b", "label": "负一次幂写法不规范" }
+  ],
+
+  "unit_display_policy": {
+    "_comment": "统一到 SI/ISO 80000 的写法；这条策略用于验证'单位写法'类评分点，不改动数值。",
+    "density_like": "mg/L",
+    "mass_fraction": "μg/mL",
+    "rate": "m·s⁻¹",
+    "temperature": "°C（数字与 °C 之间一个空格）",
+    "percent": "%（紧贴数字，不加空格）",
+    "per": "复合单位用中点 ·，避免用 / 连写两个斜杠",
+    "examples": {
+      "5mg/L": "5 mg/L",
+      "25℃": "25 °C",
+      "1.2+-0.3": "1.2 ± 0.3",
+      "3.5 m s-1": "3.5 m·s⁻¹",
+      "100x": "100 ×"
+    }
+  }
+}
