@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """svg_draw —— 直接拼 XML 文本生成可编辑 SVG（不依赖 cairosvg / matplotlib）。
 
